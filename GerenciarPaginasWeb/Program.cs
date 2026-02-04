@@ -1,4 +1,4 @@
-﻿using System.Net.Http.Headers;
+using System;
 
 namespace GerenciarPaginasWeb
 {
@@ -9,7 +9,7 @@ namespace GerenciarPaginasWeb
 
         public Site(string nome, string url)
         {
-            Nome = Nome;
+            Nome = nome;
             URL = url;
         }
 
@@ -64,7 +64,7 @@ namespace GerenciarPaginasWeb
 
         public Site Remover(int count)
         {
-            if (Inicio == Fim || count < 0 || count > Qtd)
+            if (Inicio == Fim || count < 0 || count >= Qtd)
             {
                 Console.WriteLine("Erro.");
                 return null;
@@ -132,7 +132,12 @@ namespace GerenciarPaginasWeb
             Console.WriteLine("3- Listar Sites");
             Console.WriteLine("0- Sair");
             Console.Write("Digite uma opção: ");
-            int opcao = int.Parse(Console.ReadLine());
+            int opcao;
+            if (!int.TryParse(Console.ReadLine(), out opcao))
+            {
+                Console.WriteLine("Opção inválida!");
+                return -1;
+            }
 
             return opcao;
         }
@@ -159,9 +164,12 @@ namespace GerenciarPaginasWeb
                         Console.WriteLine("Digite o nome do site: ");
                         string nome = Console.ReadLine();
                         int indice = s.Busca(nome);
-                        Site site = s.Remover(indice);
-                        s.InserirInicio(site);
-                        Console.WriteLine($"Você pesquisou {indice+1} vezes");
+                        if (indice != -1)
+                        {
+                            Site site = s.Remover(indice);
+                            s.InserirInicio(site);
+                            Console.WriteLine($"Site encontrado e movido para o topo!");
+                        }
                         break;
 
                     case 3:
